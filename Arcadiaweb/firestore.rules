@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: listings
+    // Fields: title, description, price, type, status, surface, rooms, bathrooms, bedrooms, location, address, images, features, agentId, isPremium, isExclusive, isUrgent, createdAt, updatedAt
+    //
+    // Collection: agents
+    // Fields: name, email, phone, photo, role, bio
+    //
+    // Collection: users
+    // Fields: uid, displayName, email, photoURL, favorites, role
+    //
+    // Collection: leads
+    // Fields: listingId, name, email, phone, message, type, status, createdAt
+    //
+    // Collection: blog
+    // Fields: title, content, author, image, category, createdAt
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "florianringot9@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidListing(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             data.price is number && data.price >= 0 &&
+             data.type in ['house', 'apartment', 'villa', 'land', 'office', 'commercial', 'parking'] &&
+             data.status in ['sale', 'rent', 'investment'];
+    }
+
+    function isValidUser(data) {
+      return data.uid is string && data.email is string &&
+             (!('role' in data) || data.role in ['client', 'agent', 'admin']);
+    }
+
+    function isValidLead(data) {
+      return data.name is string && data.name.size() > 0 &&
+             data.email is string && data.type in ['visit', 'info', 'estimation', 'contact'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /listings/{listingId} {
+      allow read: if true; // Listings are public
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /agents/{agentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isAuthenticated() && request.auth.uid == userId && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && 
+                      (request.resource.data.role == resource.data.role || isAdmin());
+    }
+
+    match /leads/{leadId} {
+      allow read: if isAdmin();
+      allow create: if isValidLead(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    match /blog/{articleId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

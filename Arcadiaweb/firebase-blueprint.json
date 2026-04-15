@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "Listing": {
+      "title": "Listing",
+      "description": "A real estate property listing",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Title of the listing" },
+        "description": { "type": "string", "description": "Detailed description" },
+        "price": { "type": "number", "description": "Price of the property" },
+        "type": { "type": "string", "enum": ["house", "apartment", "villa", "land", "office", "commercial", "parking"], "description": "Type of property" },
+        "status": { "type": "string", "enum": ["sale", "rent", "investment"], "description": "Listing status" },
+        "surface": { "type": "number", "description": "Surface area in m2" },
+        "rooms": { "type": "number", "description": "Number of rooms" },
+        "bathrooms": { "type": "number", "description": "Number of bathrooms" },
+        "bedrooms": { "type": "number", "description": "Number of bedrooms" },
+        "location": { "type": "string", "description": "City or neighborhood" },
+        "address": { "type": "string", "description": "Full address" },
+        "images": { "type": "array", "items": { "type": "string" }, "description": "List of image URLs" },
+        "features": { "type": "array", "items": { "type": "string" }, "description": "List of features (pool, garden, etc.)" },
+        "agentId": { "type": "string", "description": "ID of the assigned agent" },
+        "isPremium": { "type": "boolean", "description": "Whether the listing is premium" },
+        "isExclusive": { "type": "boolean", "description": "Whether the listing is exclusive" },
+        "isUrgent": { "type": "boolean", "description": "Whether the listing is urgent" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp" }
+      },
+      "required": ["title", "price", "type", "status", "location"]
+    },
+    "Agent": {
+      "title": "Agent",
+      "description": "A real estate agent",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "photo": { "type": "string" },
+        "role": { "type": "string", "enum": ["agent", "admin"] },
+        "bio": { "type": "string" }
+      },
+      "required": ["name", "email"]
+    },
+    "User": {
+      "title": "User",
+      "description": "A client or user of the platform",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "favorites": { "type": "array", "items": { "type": "string" } },
+        "role": { "type": "string", "enum": ["client", "agent", "admin"] }
+      },
+      "required": ["uid", "email"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "A contact request or lead",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["visit", "info", "estimation", "contact"] },
+        "status": { "type": "string", "enum": ["new", "contacted", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "type"]
+    },
+    "BlogArticle": {
+      "title": "BlogArticle",
+      "description": "A blog post",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "author": { "type": "string" },
+        "image": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content"]
+    }
+  },
+  "firestore": {
+    "/listings/{listingId}": { "schema": "Listing", "description": "Collection of property listings" },
+    "/agents/{agentId}": { "schema": "Agent", "description": "Collection of real estate agents" },
+    "/users/{userId}": { "schema": "User", "description": "Collection of user profiles" },
+    "/leads/{leadId}": { "schema": "Lead", "description": "Collection of contact leads" },
+    "/blog/{articleId}": { "schema": "BlogArticle", "description": "Collection of blog articles" }
+  }
+}
